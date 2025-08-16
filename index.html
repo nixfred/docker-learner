@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Docker Training Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #0d1117;
+            color: #c9d1d9;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: #161b22;
+            border-right: 1px solid #30363d;
+            padding: 20px;
+            overflow-y: auto;
+            position: fixed;
+            height: 100vh;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 40px;
+            max-width: 1200px;
+        }
+
+        h1 {
+            color: #58a6ff;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        h2 {
+            color: #58a6ff;
+            margin: 30px 0 20px;
+            font-size: 1.8em;
+        }
+
+        h3 {
+            color: #58a6ff;
+            margin: 25px 0 15px;
+            font-size: 1.3em;
+        }
+
+        .module-nav {
+            list-style: none;
+        }
+
+        .module-nav li {
+            margin-bottom: 10px;
+        }
+
+        .module-nav button {
+            width: 100%;
+            text-align: left;
+            padding: 12px 16px;
+            background: #21262d;
+            border: 1px solid #30363d;
+            color: #c9d1d9;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .module-nav button:hover {
+            background: #30363d;
+            border-color: #58a6ff;
+        }
+
+        .module-nav button.active {
+            background: #1f6feb;
+            color: white;
+            border-color: #1f6feb;
+        }
+
+        .module-content {
+            display: none;
+        }
+
+        .module-content.active {
+            display: block;
+        }
+
+        .command-box {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 16px;
+            margin: 20px 0;
+            position: relative;
+            font-family: 'Monaco', 'Courier New', monospace;
+        }
+
+        .command-box code {
+            color: #7ee83f;
+            display: block;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #21262d;
+            border: 1px solid #30363d;
+            color: #c9d1d9;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: #30363d;
+            border-color: #58a6ff;
+        }
+
+        .copy-btn.copied {
+            background: #238636;
+            border-color: #238636;
+        }
+
+        .info-box {
+            background: #1c2128;
+            border-left: 4px solid #58a6ff;
+            padding: 16px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .warning-box {
+            background: #1c2128;
+            border-left: 4px solid #f85149;
+            padding: 16px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .tip-box {
+            background: #1c2128;
+            border-left: 4px solid #7ee83f;
+            padding: 16px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        p {
+            margin-bottom: 16px;
+            line-height: 1.8;
+        }
+
+        ul, ol {
+            margin: 16px 0;
+            padding-left: 30px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: #21262d;
+            border-radius: 2px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #238636;
+            transition: width 0.3s;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #58a6ff;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #30363d;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: static;
+                height: auto;
+                border-right: none;
+                border-bottom: 1px solid #30363d;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+            
+            .container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="sidebar">
+            <div class="logo">🐳 Docker Training</div>
+            <ul class="module-nav">
+                <li><button class="module-btn active" data-module="1">1. Environment Setup & Basics</button></li>
+                <li><button class="module-btn" data-module="2">2. Working with Images</button></li>
+                <li><button class="module-btn" data-module="3">3. Container Management</button></li>
+                <li><button class="module-btn" data-module="4">4. Data Persistence</button></li>
+                <li><button class="module-btn" data-module="5">5. Docker Compose Basics</button></li>
+                <li><button class="module-btn" data-module="6">6. Advanced Compose</button></li>
+                <li><button class="module-btn" data-module="7">7. Production Patterns</button></li>
+                <li><button class="module-btn" data-module="8">8. Troubleshooting & Debugging</button></li>
+            </ul>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 0%"></div>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <!-- Module 1: Environment Setup & Basics -->
+            <div class="module-content active" id="module-1">
+                <h1>Module 1: Environment Setup & Basics</h1>
+                
+                <h2>Installing Docker</h2>
+                <p>Docker provides containerization technology that packages applications with their dependencies. Let's start by installing Docker on your system.</p>
+                
+                <h3>macOS Installation</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code>brew install --cask docker</code>
+                </div>
+                
+                <h3>Ubuntu/Debian Installation</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code>curl -fsSL https://get.docker.com -o get-docker.sh
+sudo sh get-docker.sh
+sudo usermod -aG docker $USER</code>
+                </div>
+                
+                <h3>Verify Installation</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code>docker --version
+docker run hello-world</code>
+                </div>
+                
+                <h2>Essential Docker Commands</h2>
+                
+                <h3>System Information</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code>docker info
+docker system df
+docker version</code>
+                </div>
+                
+                <h3>Image Management</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code>docker images
+docker pull nginx:latest
+docker rmi nginx:latest</code>
+                </div>
+                
+                <h3>Container Basics</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code>docker run -d --name webserver -p 8080:80 nginx
+docker ps
+docker stop webserver
+docker rm webserver</code>
+                </div>
+                
+                <div class="info-box">
+                    <strong>Key Concepts:</strong>
+                    <ul>
+                        <li>Images are read-only templates for containers</li>
+                        <li>Containers are running instances of images</li>
+                        <li>Docker Hub is the default registry for images</li>
+                        <li>Use -d flag to run containers in detached mode</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Module 2: Working with Images -->
+            <div class="module-content" id="module-2">
+                <h1>Module 2: Working with Images</h1>
+                
+                <h2>Creating a Dockerfile</h2>
+                <p>A Dockerfile defines the steps to create a Docker image. Let's build a Node.js application image.</p>
+                
+                <h3>Basic Node.js Dockerfile</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code>FROM node:16-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --only=production
+COPY . .
+EXPOSE 3000
+CMD ["node", "server.js"]</code>
+                </div>
+                
+                <h3>Building the Image</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code>docker build -t myapp:1.0 .
+docker build -t myapp:latest .
+docker images | grep myapp</code>
+                </div>
+                
+                <h3>Multi-stage Build Example</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code># Build stage
+FROM node:16-alpine AS builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+# Production stage
+FROM node:16-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --only=production
+COPY --from=builder /app/dist ./dist
+EXPOSE 3000
+CMD ["node", "dist/server.js"]</code>
+                </div>
+                
+                <h2>Image Optimization</h2>
+                
+                <h3>Layer Caching Best Practices</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code># Good - Dependencies change less frequently
+COPY package*.json ./
+RUN npm install
+COPY . .
+
+# Bad - Any code change invalidates npm install cache
+COPY . .
+RUN npm install</code>
+                </div>
+                
+                <h3>Reducing Image Size</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code>FROM alpine:3.14
+RUN apk add --no-cache python3 py3-pip
+COPY requirements.txt .
+RUN pip3 install --no-cache-dir -r requirements.txt
+COPY app.py .
+CMD ["python3", "app.py"]</code>
+                </div>
+                
+                <div class="tip-box">
+                    <strong>Pro Tips:</strong>
+                    <ul>
+                        <li>Use alpine-based images for smaller size</li>
+                        <li>Combine RUN commands to reduce layers</li>
+                        <li>Clean up package managers cache</li>
+                        <li>Use .dockerignore to exclude unnecessary files</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Module 3: Container Management -->
+            <div class="module-content" id="module-3">
+                <h1>Module 3: Container Management</h1>
+                
+                <h2>Advanced Container Operations</h2>
+                
+                <h3>Port Mapping Strategies</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code># Single port mapping
+docker run -p 8080:80 nginx
+
+# Multiple ports
+docker run -p 8080:80 -p 8443:443 nginx
+
+# Bind to specific interface
+docker run -p 127.0.0.1:8080:80 nginx
+
+# Random host port
+docker run -P nginx</code>
+                </div>
+                
+                <h3>Environment Variables</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code># Single environment variable
+docker run -e DATABASE_URL=postgres://localhost/mydb postgres
+
+# Multiple variables
+docker run -e NODE_ENV=production \
+          -e API_KEY=secret123 \
+          -e PORT=3000 \
+          myapp
+
+# Using env file
+docker run --env-file .env myapp</code>
+                </div>
+                
+                <h3>Container Resource Limits</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code># Memory limits
+docker run -m 512m nginx
+
+# CPU limits
+docker run --cpus="1.5" nginx
+
+# Combined limits
+docker run -m 1g --cpus="2" --memory-swap 2g nginx</code>
+                </div>
+                
+                <h2>Container Debugging</h2>
+                
+                <h3>Executing Commands in Containers</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code># Interactive shell
+docker exec -it container_name /bin/bash
+
+# Run specific command
+docker exec container_name ls -la /app
+
+# As different user
+docker exec -u www-data container_name whoami</code>
+                </div>
+                
+                <h3>Container Logs and Monitoring</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code># View logs
+docker logs container_name
+
+# Follow logs
+docker logs -f container_name
+
+# Last 100 lines
+docker logs --tail 100 container_name
+
+# With timestamps
+docker logs -t container_name
+
+# Container stats
+docker stats container_name</code>
+                </div>
+                
+                <h3>Container Inspection</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code># Full inspection
+docker inspect container_name
+
+# Specific field
+docker inspect -f '{{.NetworkSettings.IPAddress}}' container_name
+
+# Environment variables
+docker inspect -f '{{.Config.Env}}' container_name</code>
+                </div>
+                
+                <div class="warning-box">
+                    <strong>Common Issues:</strong>
+                    <ul>
+                        <li>Port already in use - check with <code>lsof -i :PORT</code></li>
+                        <li>Container exits immediately - check logs and CMD/ENTRYPOINT</li>
+                        <li>Permission denied - verify user permissions and file ownership</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Module 4: Data Persistence -->
+            <div class="module-content" id="module-4">
+                <h1>Module 4: Data Persistence</h1>
+                
+                <h2>Docker Volumes</h2>
+                <p>Volumes are the preferred mechanism for persisting data generated and used by Docker containers.</p>
+                
+                <h3>Named Volumes</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code># Create a named volume
+docker volume create mydata
+
+# Use volume in container
+docker run -v mydata:/app/data nginx
+
+# List volumes
+docker volume ls
+
+# Inspect volume
+docker volume inspect mydata</code>
+                </div>
+                
+                <h3>Bind Mounts</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code># Mount current directory
+docker run -v $(pwd):/app nginx
+
+# Read-only mount
+docker run -v $(pwd)/config:/etc/nginx/conf.d:ro nginx
+
+# Development setup with hot reload
+docker run -v $(pwd)/src:/app/src \
+          -v /app/node_modules \
+          -p 3000:3000 \
+          node:16 npm run dev</code>
+                </div>
+                
+                <h2>Data Backup and Restore</h2>
+                
+                <h3>Backing Up Volumes</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code># Backup using temporary container
+docker run --rm \
+  -v mydata:/source \
+  -v $(pwd):/backup \
+  alpine tar czf /backup/mydata-backup.tar.gz -C /source .</code>
+                </div>
+                
+                <h3>Restoring Volumes</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code># Restore from backup
+docker run --rm \
+  -v mydata:/target \
+  -v $(pwd):/backup \
+  alpine tar xzf /backup/mydata-backup.tar.gz -C /target</code>
+                </div>
+                
+                <h3>Database Backup Example</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code># PostgreSQL backup
+docker exec postgres_container \
+  pg_dump -U postgres dbname > backup.sql
+
+# MySQL backup
+docker exec mysql_container \
+  mysqldump -u root -p dbname > backup.sql
+
+# MongoDB backup
+docker exec mongo_container \
+  mongodump --archive=/tmp/backup.archive
+docker cp mongo_container:/tmp/backup.archive .</code>
+                </div>
+                
+                <h2>Volume Drivers and Advanced Options</h2>
+                
+                <h3>Using Different Volume Drivers</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code># Create volume with specific driver
+docker volume create --driver local \
+  --opt type=nfs \
+  --opt o=addr=192.168.1.100,rw \
+  --opt device=:/path/to/dir \
+  nfs_volume</code>
+                </div>
+                
+                <div class="info-box">
+                    <strong>Best Practices:</strong>
+                    <ul>
+                        <li>Use named volumes for production data</li>
+                        <li>Use bind mounts for development</li>
+                        <li>Never store data in container's writable layer</li>
+                        <li>Regular backup important volumes</li>
+                        <li>Clean up unused volumes with <code>docker volume prune</code></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Module 5: Docker Compose Basics -->
+            <div class="module-content" id="module-5">
+                <h1>Module 5: Docker Compose Basics</h1>
+                
+                <h2>Introduction to Docker Compose</h2>
+                <p>Docker Compose is a tool for defining and running multi-container Docker applications using a YAML file.</p>
+                
+                <h3>Basic docker-compose.yml</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code>version: '3.8'
+
+services:
+  web:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./html:/usr/share/nginx/html
+    restart: unless-stopped
+
+  db:
+    image: postgres:13
+    environment:
+      POSTGRES_DB: myapp
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: secret
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:</code>
+                </div>
+                
+                <h3>Essential Compose Commands</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code># Start services
+docker-compose up -d
+
+# View logs
+docker-compose logs -f
+
+# Stop services
+docker-compose stop
+
+# Remove everything
+docker-compose down
+
+# Remove including volumes
+docker-compose down -v</code>
+                </div>
+                
+                <h2>Real-World Application Stack</h2>
+                
+                <h3>Full-Stack Application Example</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code>version: '3.8'
+
+services:
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - REACT_APP_API_URL=http://localhost:5000
+    depends_on:
+      - backend
+
+  backend:
+    build: ./backend
+    ports:
+      - "5000:5000"
+    environment:
+      - DATABASE_URL=postgresql://user:pass@db:5432/myapp
+      - REDIS_URL=redis://cache:6379
+    depends_on:
+      - db
+      - cache
+
+  db:
+    image: postgres:13-alpine
+    environment:
+      - POSTGRES_DB=myapp
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=pass
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  cache:
+    image: redis:6-alpine
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+
+volumes:
+  postgres_data:
+  redis_data:</code>
+                </div>
+                
+                <h3>Development vs Production Configs</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code># docker-compose.override.yml (for development)
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      target: development
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+    command: npm run dev</code>
+                </div>
+                
+                <h3>Using Multiple Compose Files</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code># Development
+docker-compose up
+
+# Production
+docker-compose -f docker-compose.yml -f docker-compose.prod.yml up
+
+# Testing
+docker-compose -f docker-compose.yml -f docker-compose.test.yml up</code>
+                </div>
+                
+                <div class="tip-box">
+                    <strong>Compose Tips:</strong>
+                    <ul>
+                        <li>Use <code>depends_on</code> to control startup order</li>
+                        <li>Override files are automatically loaded in development</li>
+                        <li>Use <code>.env</code> files for environment variables</li>
+                        <li>Version 3.8 is recommended for most use cases</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Module 6: Advanced Compose -->
+            <div class="module-content" id="module-6">
+                <h1>Module 6: Advanced Compose</h1>
+                
+                <h2>Networking in Docker Compose</h2>
+                
+                <h3>Custom Networks</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code>version: '3.8'
+
+networks:
+  frontend:
+    driver: bridge
+  backend:
+    driver: bridge
+    internal: true
+
+services:
+  web:
+    image: nginx
+    networks:
+      - frontend
+
+  api:
+    image: node:16
+    networks:
+      - frontend
+      - backend
+
+  db:
+    image: postgres
+    networks:
+      - backend</code>
+                </div>
+                
+                <h3>Service Discovery and Aliases</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code>version: '3.8'
+
+services:
+  web:
+    image: nginx
+    networks:
+      mynet:
+        aliases:
+          - webserver
+          - nginx-server
+
+  api:
+    image: node:16
+    environment:
+      - UPSTREAM_URL=http://webserver
+    networks:
+      - mynet
+
+networks:
+  mynet:</code>
+                </div>
+                
+                <h2>Scaling and Load Balancing</h2>
+                
+                <h3>Scaling Services</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code># Scale a service
+docker-compose up -d --scale api=3
+
+# With nginx load balancer
+version: '3.8'
+
+services:
+  nginx:
+    image: nginx
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "80:80"
+    depends_on:
+      - app
+
+  app:
+    image: myapp
+    expose:
+      - "3000"</code>
+                </div>
+                
+                <h3>Health Checks</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code>version: '3.8'
+
+services:
+  api:
+    image: node:16
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  db:
+    image: postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5</code>
+                </div>
+                
+                <h2>Advanced Configurations</h2>
+                
+                <h3>Using Secrets</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code>version: '3.8'
+
+secrets:
+  db_password:
+    file: ./secrets/db_password.txt
+  api_key:
+    file: ./secrets/api_key.txt
+
+services:
+  db:
+    image: postgres
+    secrets:
+      - db_password
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+
+  api:
+    image: myapp
+    secrets:
+      - api_key
+      - db_password</code>
+                </div>
+                
+                <h3>Resource Constraints</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code>version: '3.8'
+
+services:
+  api:
+    image: myapp
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+    restart: on-failure:3</code>
+                </div>
+                
+                <div class="warning-box">
+                    <strong>Production Considerations:</strong>
+                    <ul>
+                        <li>Always use specific image tags, not 'latest'</li>
+                        <li>Implement health checks for all services</li>
+                        <li>Use secrets for sensitive data</li>
+                        <li>Set resource limits to prevent resource exhaustion</li>
+                        <li>Use internal networks for backend services</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Module 7: Production Patterns -->
+            <div class="module-content" id="module-7">
+                <h1>Module 7: Production Patterns</h1>
+                
+                <h2>Security Best Practices</h2>
+                
+                <h3>Non-Root User</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code>FROM node:16-alpine
+
+# Create app user
+RUN addgroup -g 1001 -S nodejs && \
+    adduser -S nodejs -u 1001
+
+WORKDIR /app
+
+# Copy and install dependencies as root
+COPY package*.json ./
+RUN npm ci --only=production
+
+# Copy app files and change ownership
+COPY --chown=nodejs:nodejs . .
+
+# Switch to non-root user
+USER nodejs
+
+EXPOSE 3000
+CMD ["node", "server.js"]</code>
+                </div>
+                
+                <h3>Security Scanning</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code># Scan image for vulnerabilities
+docker scan myapp:latest
+
+# Using Trivy
+docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+  aquasec/trivy image myapp:latest
+
+# Build-time scanning
+docker build --secret id=npm,src=$HOME/.npmrc \
+  --progress=plain \
+  -t myapp:secure .</code>
+                </div>
+                
+                <h2>Multi-Stage Build Patterns</h2>
+                
+                <h3>Go Application Example</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code># Build stage
+FROM golang:1.17-alpine AS builder
+WORKDIR /app
+COPY go.* ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 GOOS=linux go build -o main .
+
+# Final stage
+FROM alpine:3.14
+RUN apk --no-cache add ca-certificates
+WORKDIR /root/
+COPY --from=builder /app/main .
+USER nobody
+CMD ["./main"]</code>
+                </div>
+                
+                <h3>React Application Example</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code># Build stage
+FROM node:16-alpine AS builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+# Production stage
+FROM nginx:alpine
+COPY --from=builder /app/build /usr/share/nginx/html
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]</code>
+                </div>
+                
+                <h2>Monitoring and Logging</h2>
+                
+                <h3>Centralized Logging Stack</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code>version: '3.8'
+
+services:
+  app:
+    image: myapp
+    logging:
+      driver: "fluentd"
+      options:
+        fluentd-address: localhost:24224
+        tag: app.logs
+
+  fluentd:
+    image: fluent/fluentd
+    volumes:
+      - ./fluent.conf:/fluentd/etc/fluent.conf
+    ports:
+      - "24224:24224"
+
+  elasticsearch:
+    image: elasticsearch:7.14.0
+    environment:
+      - discovery.type=single-node
+    ports:
+      - "9200:9200"</code>
+                </div>
+                
+                <h3>Prometheus Monitoring</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code>version: '3.8'
+
+services:
+  prometheus:
+    image: prom/prometheus
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+
+  grafana:
+    image: grafana/grafana
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+
+  node_exporter:
+    image: prom/node-exporter
+    ports:
+      - "9100:9100"
+
+volumes:
+  prometheus_data:
+  grafana_data:</code>
+                </div>
+                
+                <div class="info-box">
+                    <strong>Production Checklist:</strong>
+                    <ul>
+                        <li>✓ Use multi-stage builds to minimize image size</li>
+                        <li>✓ Run containers as non-root user</li>
+                        <li>✓ Implement health checks</li>
+                        <li>✓ Set up centralized logging</li>
+                        <li>✓ Configure monitoring and alerting</li>
+                        <li>✓ Regular security scanning</li>
+                        <li>✓ Use secrets management</li>
+                        <li>✓ Implement rate limiting and DDoS protection</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Module 8: Troubleshooting & Debugging -->
+            <div class="module-content" id="module-8">
+                <h1>Module 8: Troubleshooting & Debugging</h1>
+                
+                <h2>Common Docker Issues</h2>
+                
+                <h3>Container Won't Start</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code># Check container logs
+docker logs container_name
+
+# Check exit code
+docker inspect container_name --format='{{.State.ExitCode}}'
+
+# Debug with shell
+docker run -it --entrypoint /bin/sh image_name
+
+# Override CMD for debugging
+docker run -it image_name /bin/bash</code>
+                </div>
+                
+                <h3>Networking Issues</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code># Test connectivity between containers
+docker exec container1 ping container2
+
+# Check network configuration
+docker network inspect bridge
+
+# List port mappings
+docker port container_name
+
+# Debug DNS resolution
+docker exec container_name nslookup service_name
+
+# Check iptables rules
+sudo iptables -L -n -t nat</code>
+                </div>
+                
+                <h3>Storage and Disk Space</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code># Check disk usage
+docker system df
+
+# Clean up unused resources
+docker system prune -a
+
+# Remove dangling images
+docker image prune
+
+# Remove unused volumes
+docker volume prune
+
+# Complete cleanup (WARNING: removes everything)
+docker system prune -a --volumes</code>
+                </div>
+                
+                <h2>Performance Debugging</h2>
+                
+                <h3>Resource Usage Analysis</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code># Real-time stats
+docker stats
+
+# Check container processes
+docker top container_name
+
+# Detailed resource usage
+docker exec container_name cat /proc/meminfo
+docker exec container_name cat /proc/cpuinfo
+
+# Check cgroup limits
+docker exec container_name cat /sys/fs/cgroup/memory/memory.limit_in_bytes</code>
+                </div>
+                
+                <h3>Slow Build Debugging</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code># Build with detailed output
+docker build --progress=plain --no-cache -t myapp .
+
+# Analyze build cache
+docker builder prune
+docker builder du
+
+# Use BuildKit for better caching
+DOCKER_BUILDKIT=1 docker build -t myapp .
+
+# Debug specific build stage
+docker build --target builder -t myapp-debug .</code>
+                </div>
+                
+                <h2>Advanced Debugging Techniques</h2>
+                
+                <h3>Container File System Debugging</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code># Export container filesystem
+docker export container_name > container.tar
+tar -tf container.tar | less
+
+# Compare image layers
+docker history image_name
+
+# Inspect filesystem changes
+docker diff container_name
+
+# Copy files from crashed container
+docker cp container_name:/path/to/file ./debug/</code>
+                </div>
+                
+                <h3>Debug Running Container</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code># Attach to running container
+docker attach container_name
+
+# Debug with nsenter
+docker run -it --rm --pid container:container_name \
+  --cap-add SYS_PTRACE alpine sh
+
+# Use debug container
+docker run -it --rm \
+  --pid container:container_name \
+  --network container:container_name \
+  --cap-add SYS_PTRACE \
+  nicolaka/netshoot</code>
+                </div>
+                
+                <h3>Docker Daemon Debugging</h3>
+                <div class="command-box">
+                    <button class="copy-btn">Copy</button>
+                    <code># Enable debug mode
+# Edit /etc/docker/daemon.json
+{
+  "debug": true,
+  "log-level": "debug"
+}
+
+# Restart Docker
+sudo systemctl restart docker
+
+# Check daemon logs
+journalctl -u docker.service -f
+
+# Test daemon connectivity
+docker version
+curl --unix-socket /var/run/docker.sock http://localhost/version</code>
+                </div>
+                
+                <div class="warning-box">
+                    <strong>Troubleshooting Checklist:</strong>
+                    <ul>
+                        <li>Always check logs first: <code>docker logs</code></li>
+                        <li>Verify network connectivity between services</li>
+                        <li>Check resource limits and available disk space</li>
+                        <li>Ensure proper file permissions</li>
+                        <li>Validate environment variables</li>
+                        <li>Test with minimal configuration first</li>
+                        <li>Use debug images when necessary</li>
+                    </ul>
+                </div>
+                
+                <div class="tip-box">
+                    <strong>Emergency Commands:</strong>
+                    <ul>
+                        <li><code>docker kill $(docker ps -q)</code> - Stop all containers</li>
+                        <li><code>docker rm $(docker ps -a -q)</code> - Remove all containers</li>
+                        <li><code>docker rmi $(docker images -q)</code> - Remove all images</li>
+                        <li><code>systemctl restart docker</code> - Restart Docker daemon</li>
+                    </ul>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Module navigation
+        const moduleButtons = document.querySelectorAll('.module-btn');
+        const moduleContents = document.querySelectorAll('.module-content');
+        let completedModules = JSON.parse(localStorage.getItem('completedModules') || '[]');
+
+        moduleButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const moduleId = button.dataset.module;
+                
+                // Update active states
+                moduleButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                
+                moduleContents.forEach(content => content.classList.remove('active'));
+                document.getElementById(`module-${moduleId}`).classList.add('active');
+                
+                // Save progress
+                if (!completedModules.includes(moduleId)) {
+                    completedModules.push(moduleId);
+                    localStorage.setItem('completedModules', JSON.stringify(completedModules));
+                    updateProgress();
+                }
+            });
+        });
+
+        // Copy functionality
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('copy-btn')) {
+                const codeBlock = e.target.nextElementSibling;
+                const text = codeBlock.textContent;
+                
+                navigator.clipboard.writeText(text).then(() => {
+                    e.target.textContent = 'Copied!';
+                    e.target.classList.add('copied');
+                    
+                    setTimeout(() => {
+                        e.target.textContent = 'Copy';
+                        e.target.classList.remove('copied');
+                    }, 2000);
+                });
+            }
+        });
+
+        // Progress tracking
+        function updateProgress() {
+            const progress = (completedModules.length / 8) * 100;
+            document.querySelector('.progress-fill').style.width = `${progress}%`;
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.altKey) {
+                const key = parseInt(e.key);
+                if (key >= 1 && key <= 8) {
+                    e.preventDefault();
+                    moduleButtons[key - 1].click();
+                }
+            }
+        });
+
+        // Initialize progress on load
+        updateProgress();
+    </script>
+</body>
+</html>
