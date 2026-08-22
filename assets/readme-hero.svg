@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="720" viewBox="0 0 1440 720" role="img" aria-labelledby="title desc">
+  <title id="title">Docker Learner</title>
+  <desc id="desc">A visual learning path from Docker images and containers through Compose, production patterns, and troubleshooting.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#07131f"/><stop offset="1" stop-color="#061018"/></linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#086dd7"/><stop offset="1" stop-color="#2ab7ff"/></linearGradient>
+    <pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse"><path d="M44 0H0V44" fill="none" stroke="#39bfff" stroke-opacity=".06"/></pattern>
+    <filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="1440" height="720" fill="url(#bg)"/><rect width="1440" height="720" fill="url(#grid)"/>
+  <text x="720" y="118" text-anchor="middle" fill="#eef9ff" font-family="sans-serif" font-size="66" font-weight="800" letter-spacing="3">DOCKER LEARNER</text>
+  <text x="720" y="166" text-anchor="middle" fill="#78cfff" font-family="monospace" font-size="19" letter-spacing="4">FROM FIRST CONTAINER TO PRODUCTION PATTERNS</text>
+  <g transform="translate(145 258)" font-family="monospace">
+    <path d="M0 80H1120" stroke="#168cdf" stroke-width="6" stroke-linecap="round"/>
+    <g fill="#07131f" stroke="#2ab7ff" stroke-width="3">
+      <circle cx="0" cy="80" r="29"/><circle cx="160" cy="80" r="29"/><circle cx="320" cy="80" r="29"/><circle cx="480" cy="80" r="29"/><circle cx="640" cy="80" r="29"/><circle cx="800" cy="80" r="29"/><circle cx="960" cy="80" r="29"/><circle cx="1120" cy="80" r="29"/>
+    </g>
+    <g fill="#71d5ff" text-anchor="middle" font-size="18" font-weight="700"><text x="0" y="87">1</text><text x="160" y="87">2</text><text x="320" y="87">3</text><text x="480" y="87">4</text><text x="640" y="87">5</text><text x="800" y="87">6</text><text x="960" y="87">7</text><text x="1120" y="87">8</text></g>
+    <g fill="#9db7c6" text-anchor="middle" font-size="14"><text x="0" y="140">BASICS</text><text x="160" y="140">IMAGES</text><text x="320" y="140">CONTAINERS</text><text x="480" y="140">DATA</text><text x="640" y="140">COMPOSE</text><text x="800" y="140">NETWORKS</text><text x="960" y="140">PRODUCTION</text><text x="1120" y="140">DEBUG</text></g>
+  </g>
+  <g transform="translate(488 460)" filter="url(#glow)"><path d="M73 56h118v35H73zm-47 0h41v35H26zm171 0h41v35h-41zM73 15h41v35H73zm47 0h41v35h-41zm47 0h41v35h-41z" fill="url(#sea)"/><path d="M15 98h243c-12 70-59 109-136 109-60 0-104-30-122-86 22 7 42 6 61-3 17 20 41 30 72 30 42 0 72-17 91-50z" fill="url(#sea)"/><path d="M250 84c22-26 47-31 74-15-10 27-31 42-63 44" fill="none" stroke="#2ab7ff" stroke-width="13" stroke-linecap="round"/></g>
+  <g transform="translate(835 478)" font-family="monospace"><rect width="360" height="150" rx="14" fill="#091923" stroke="#2ab7ff" stroke-width="2"/><circle cx="24" cy="23" r="6" fill="#ff5f57"/><circle cx="44" cy="23" r="6" fill="#febc2e"/><circle cx="64" cy="23" r="6" fill="#28c840"/><text x="25" y="70" fill="#71d5ff" font-size="17">$ docker compose up -d</text><text x="25" y="105" fill="#8eb0c2" font-size="15">[+] Running 3/3</text><text x="25" y="130" fill="#62dca5" font-size="15">training stack ready</text></g>
+</svg>
